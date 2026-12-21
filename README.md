@@ -11,72 +11,27 @@ See the documentation [API implementation using SaaS Platform](https://docs.saas
 
 ## Steps for .NET Framework 4.8
 
-### 1. Clone the Sample API Project and SaaSus SDK
+### 1. Clone the Sample API Project
 
-1. **Clone the sample API project repository**
-   ```bash
-   git clone git@github.com:saasus-platform/implementation-sample-api-csharp.git
-   ```
+```bash
+git clone https://github.com/saasus-platform/implementation-sample-api-csharp.git
+```
 
-2. **Clone the SaaSus SDK repository**  
-   Clone the SaaSus SDK into the same directory level as the sample API project:
+### 2. Open the .NET Framework 4.8 project
 
-   ```bash
-   git clone git@github.com:saasus-platform/saasus-sdk-csharp.git
-   ```
+Open `SampleWebAppDotNet48/SampleWebAppDotNet48.sln` in Visual Studio on Windows.
 
-3. **Navigate to the SaaSus SDK directory**
-   ```bash
-   cd saasus-sdk-csharp
-   ```
+### 3. Update the SaaSus SDK from NuGet
 
-### 2. Build the SaaSus SDK and Generate a NuGet Package
+In Visual Studio, open **Tools → NuGet Package Manager → Package Manager Console**.
+Select the `SampleWebAppDotNet48` project as the default project, then update
+the SDK to the latest stable version from nuget.org:
 
-1. **Build the SDK**  
-   Build the SDK project in **Release** configuration:
+```powershell
+Update-Package saasus-sdk-csharp -ProjectName SampleWebAppDotNet48 -Source nuget.org
+```
 
-   ```bash
-   dotnet build -c Release
-   ```
-
-2. **Generate the NuGet package**  
-   Create a NuGet package using the following command:
-
-   ```bash
-   dotnet pack -c Release
-   ```
-
-   The NuGet package file (e.g., `saasus-sdk-csharp.1.0.0.nupkg`) will be located in the `bin/Release` folder.
-
-3. **Set up a local NuGet feed**
-   - Create a directory for the local NuGet feed:
-     ```bash
-     mkdir C:\LocalNuGetFeed
-     ```
-   - Copy the generated `.nupkg` file into the local NuGet feed directory:
-     ```bash
-     cp bin/Release/saasus-sdk-csharp.1.0.0.nupkg C:\LocalNuGetFeed
-     ```
-
-4. **Configure the local feed in Visual Studio**
-   - Open Visual Studio.
-   - Navigate to **Tools → Options → NuGet Package Manager → Package Sources**.
-   - Click **Add**, and set the following:
-      - **Name**: `LocalFeed` (or any preferred name)
-      - **Source**: `C:\LocalNuGetFeed`
-   - Save the changes by clicking **OK**.
-
-### 3. Open the .NET Framework 4.8 project in Visual Studio
-
-1. **Open the .NET Framework 4.8 project in Visual Studio**  
-   Open SampleWebAppDotNet48.sln located in implementation-sample-api-csharp/SampleWebAppDotNet48/ using Visual Studio.
-
-2. **Install the SaaSus SDK**  
-   Use the local NuGet feed to install the SaaSus SDK package:
-   - In Visual Studio, open the sample API project.
-   - Navigate to **Tools → NuGet Package Manager → Manage NuGet Packages for Solution**.
-   - Select `LocalFeed` as the package source.
-   - Search for `saasus-sdk-csharp` and install the package.
+This command updates the local project references and `packages.config`.
 
 ### 4. Configure the Project in Visual Studio
 
@@ -149,33 +104,24 @@ docker-compose up -d
 
 ## Steps for .NET 8
 
-### 1. Clone the Sample API Project and SaaSus SDK
-
-1. **Clone the sample API project repository**
-   ```bash
-   git clone git@github.com:saasus-platform/implementation-sample-api-csharp.git
-   ```
-
-2. **Clone the SaaSus SDK repository**  
-   Clone the SaaSus SDK into the same directory level as the sample API project:
-
-   ```bash
-   git clone git@github.com:saasus-platform/saasus-sdk-csharp.git
-   ```
-
-3. **Navigate to the .NET 8 project directory**
-   ```bash
-   cd implementation-sample-api-csharp/SampleWebAppDotNet8
-   ```
-
-### 2. Add the SaaSus SDK as a Project Reference
-
-Run the following command to add the SaaSus SDK as a project reference:
+### 1. Clone the Sample API Project
 
 ```bash
-dotnet add SampleWebAppDotNet8.csproj reference ../../saasus-sdk-csharp/saasus-sdk-csharp.csproj
-dotnet sln add ../../saasus-sdk-csharp/saasus-sdk-csharp.csproj
+git clone https://github.com/saasus-platform/implementation-sample-api-csharp.git
+cd implementation-sample-api-csharp/SampleWebAppDotNet8
 ```
+
+### 2. Install the SaaSus SDK from NuGet
+
+Add or update the SDK to the latest stable version from nuget.org, then restore
+the project dependencies:
+
+```bash
+dotnet add SampleWebAppDotNet8.csproj package saasus-sdk-csharp
+dotnet restore SampleWebAppDotNet8.csproj
+```
+
+The add command updates the SDK version in the local project file.
 
 ### 3. Configure the Environment
 
