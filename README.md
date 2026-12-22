@@ -21,11 +21,19 @@ git clone https://github.com/saasus-platform/implementation-sample-api-csharp.gi
 
 Open `SampleWebAppDotNet48/SampleWebAppDotNet48.sln` in Visual Studio on Windows.
 
-### 3. Update the SaaSus SDK from NuGet
+### 3. Restore NuGet packages
+
+In Solution Explorer, right-click the solution and select **Restore NuGet Packages**.
+Alternatively, run this from the repository root with `nuget.exe` available:
+
+```powershell
+nuget restore SampleWebAppDotNet48/SampleWebAppDotNet48.sln -Source https://api.nuget.org/v3/index.json
+```
+
+### 4. Update the SaaSus SDK from NuGet
 
 In Visual Studio, open **Tools → NuGet Package Manager → Package Manager Console**.
-Select the `SampleWebAppDotNet48` project as the default project, then update
-the SDK to the latest stable version from nuget.org:
+Run the following command to update the SDK to the latest stable version from nuget.org.
 
 ```powershell
 Update-Package saasus-sdk-csharp -ProjectName SampleWebAppDotNet48 -Source nuget.org
@@ -33,7 +41,7 @@ Update-Package saasus-sdk-csharp -ProjectName SampleWebAppDotNet48 -Source nuget
 
 This command updates the local project references and `packages.config`.
 
-### 4. Configure the Project in Visual Studio
+### 5. Configure the Project in Visual Studio
 
 1. **Open Visual Studio as an Administrator**  
    Ensure you open Visual Studio with administrative privileges to configure the application URL.
@@ -43,7 +51,7 @@ This command updates the local project references and `packages.config`.
    - Go to the **Web** tab.
    - Set the **Project URL** to `http://localhost:80/`.
 
-### 5. Configure the Environment
+### 6. Configure the Environment
 
 Edit the `Web.config` file in the `SampleWebAppDotNet48` directory to set the SaaSus API credentials. Add or modify the following entries:
 
@@ -59,7 +67,7 @@ Edit the `Web.config` file in the `SampleWebAppDotNet48` directory to set the Sa
 
 Replace `xxxxxxxxxx` with the values from the SaaSus Admin Console.
 
-### 6. Setup the Database (PostgreSQL)
+### 7. Setup the Database (PostgreSQL)
 
 #### Option 1: Using Docker (Recommended)
 
@@ -96,7 +104,7 @@ docker-compose up -d
      \i 'C:/path/to/implementation-sample-api-csharp/SampleWebAppDotNet8/init.sql'
      ```
 
-### 7. Build and Run the Project
+### 8. Build and Run the Project
 
 1. Open the project in Visual Studio.
 2. Build the project in **Release** or **Debug** mode.
