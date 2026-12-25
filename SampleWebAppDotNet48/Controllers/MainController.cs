@@ -40,8 +40,8 @@ namespace SampleWebAppDotNet48.Controllers
             try
             {
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var credentialApi = new CredentialApi(authApiClientConfig);
-                var credentials = await credentialApi.GetAuthCredentialsAsync(code, "tempCodeAuth", null);
+                var credentialApi = new CredentialApi(configuration: authApiClientConfig);
+                var credentials = await credentialApi.GetAuthCredentialsAsync(code: code, authFlow: "tempCodeAuth", refreshToken: null);
 
                 return Ok(credentials);
             }
@@ -66,8 +66,8 @@ namespace SampleWebAppDotNet48.Controllers
                 }
 
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var credentialApi = new CredentialApi(authApiClientConfig);
-                var credentials = await credentialApi.GetAuthCredentialsAsync(null, "refreshTokenAuth", refreshTokenCookie["SaaSusRefreshToken"].Value);
+                var credentialApi = new CredentialApi(configuration: authApiClientConfig);
+                var credentials = await credentialApi.GetAuthCredentialsAsync(code: null, authFlow: "refreshTokenAuth", refreshToken: refreshTokenCookie["SaaSusRefreshToken"].Value);
 
                 return Ok(credentials);
             }
@@ -87,8 +87,8 @@ namespace SampleWebAppDotNet48.Controllers
             {
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
 
                 return Ok(userInfo);
             }
@@ -114,8 +114,8 @@ namespace SampleWebAppDotNet48.Controllers
 
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
 
                 if (userInfo.Tenants == null || !userInfo.Tenants.Any())
                 {
@@ -131,8 +131,8 @@ namespace SampleWebAppDotNet48.Controllers
                 }
 
                 // テナントユーザーを取得
-                var tenantUserApi = new TenantUserApi(authApiClientConfig);
-                var users = await tenantUserApi.GetTenantUsersAsync(tenant_id);
+                var tenantUserApi = new TenantUserApi(configuration: authApiClientConfig);
+                var users = await tenantUserApi.GetTenantUsersAsync(tenantId: tenant_id);
                 if (users == null || users.VarUsers == null)
                 {
                     Console.Error.WriteLine("Failed to get SaaS users: response is null");
@@ -162,8 +162,8 @@ namespace SampleWebAppDotNet48.Controllers
                 }
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
                 if (userInfo.Tenants == null || !userInfo.Tenants.Any())
                 {
                     return BadRequest("No tenant information available.");
@@ -178,12 +178,12 @@ namespace SampleWebAppDotNet48.Controllers
                 }
 
                 // テナント属性の取得
-                var tenantAttributeApi = new TenantAttributeApi(authApiClientConfig);
+                var tenantAttributeApi = new TenantAttributeApi(configuration: authApiClientConfig);
                 var tenantAttributes = await tenantAttributeApi.GetTenantAttributesAsync();
 
                 // テナント情報の取得
-                var tenantApi = new TenantApi(authApiClientConfig);
-                var tenant = await tenantApi.GetTenantAsync(tenant_id);
+                var tenantApi = new TenantApi(configuration: authApiClientConfig);
+                var tenant = await tenantApi.GetTenantAsync(tenantId: tenant_id);
 
                 // 結果を格納する辞書
                 var result = new Dictionary<string, Dictionary<string, object>>();
@@ -221,7 +221,7 @@ namespace SampleWebAppDotNet48.Controllers
             {
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userAttributeApi = new UserAttributeApi(authApiClientConfig);
+                var userAttributeApi = new UserAttributeApi(configuration: authApiClientConfig);
                 var userAttributes = await userAttributeApi.GetUserAttributesAsync();
 
                 return Ok(userAttributes);
@@ -255,8 +255,8 @@ namespace SampleWebAppDotNet48.Controllers
                 }
 
                 var pricingConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetPricingApiClientConfig(), Request);
-                var pricingPlansApi = new PricingPlansApi(pricingConfig);
-                var plan = await pricingPlansApi.GetPricingPlanAsync(plan_id);
+                var pricingPlansApi = new PricingPlansApi(configuration: pricingConfig);
+                var plan = await pricingPlansApi.GetPricingPlanAsync(planId: plan_id);
 
                 return Ok(plan);
             }
@@ -287,8 +287,8 @@ namespace SampleWebAppDotNet48.Controllers
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 // ユーザー情報の取得
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
                 if (userInfo.Tenants == null || !userInfo.Tenants.Any())
                 {
                     return BadRequest("No tenant information available.");
@@ -304,7 +304,7 @@ namespace SampleWebAppDotNet48.Controllers
 
 
                 // ユーザー属性の取得
-                var userAttributeApi = new UserAttributeApi(authApiClientConfig);
+                var userAttributeApi = new UserAttributeApi(configuration: authApiClientConfig);
                 var userAttributes = await userAttributeApi.GetUserAttributesAsync();
 
                 // 属性の型に応じた処理
@@ -327,17 +327,17 @@ namespace SampleWebAppDotNet48.Controllers
                 }
 
                 // SaaS ユーザーの登録
-                var saasUserApi = new SaasUserApi(authApiClientConfig);
-                var createSaasUserParam = new CreateSaasUserParam(email, password);
-                await saasUserApi.CreateSaasUserAsync(createSaasUserParam);
+                var saasUserApi = new SaasUserApi(configuration: authApiClientConfig);
+                var createSaasUserParam = new CreateSaasUserParam(email: email, password: password);
+                await saasUserApi.CreateSaasUserAsync(createSaasUserParam: createSaasUserParam);
 
                 // テナントユーザーの登録
-                var tenantUserApi = new TenantUserApi(authApiClientConfig);
-                var createTenantUserParam = new CreateTenantUserParam(email, userAttributeValues);
-                var tenantUser = await tenantUserApi.CreateTenantUserAsync(tenantId, createTenantUserParam);
+                var tenantUserApi = new TenantUserApi(configuration: authApiClientConfig);
+                var createTenantUserParam = new CreateTenantUserParam(email: email, attributes: userAttributeValues);
+                var tenantUser = await tenantUserApi.CreateTenantUserAsync(tenantId: tenantId, createTenantUserParam: createTenantUserParam);
 
                 // ロールの取得
-                var roleApi = new RoleApi(authApiClientConfig);
+                var roleApi = new RoleApi(configuration: authApiClientConfig);
                 var roles = await roleApi.GetRolesAsync();
 
                 // ロールの設定
@@ -347,8 +347,8 @@ namespace SampleWebAppDotNet48.Controllers
                     addRole = "user";
                 }
 
-                var createTenantUserRolesParam = new CreateTenantUserRolesParam(new List<string> { addRole });
-                await tenantUserApi.CreateTenantUserRolesAsync(tenantId, tenantUser.Id, 3, createTenantUserRolesParam);
+                var createTenantUserRolesParam = new CreateTenantUserRolesParam(roleNames: new List<string> { addRole });
+                await tenantUserApi.CreateTenantUserRolesAsync(tenantId: tenantId, userId: tenantUser.Id, envId: 3, createTenantUserRolesParam: createTenantUserRolesParam);
 
                 return Ok(new { message = "User registered successfully", request });
             }
@@ -374,8 +374,8 @@ namespace SampleWebAppDotNet48.Controllers
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 // ユーザー情報の取得
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = userInfoApi.GetUserInfo(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = userInfoApi.GetUserInfo(token: token);
                 if (userInfo.Tenants == null || !userInfo.Tenants.Any())
                 {
                     return BadRequest("No tenant information available.");
@@ -391,9 +391,9 @@ namespace SampleWebAppDotNet48.Controllers
 
                 // ユーザー削除処理
                 // SaaSusからユーザー情報を取得
-                var tenantUserApi = new TenantUserApi(authApiClientConfig);
-                var deleteUser = tenantUserApi.GetTenantUser(tenantId, userId);
-                await tenantUserApi.DeleteTenantUserAsync(tenantId, userId);
+                var tenantUserApi = new TenantUserApi(configuration: authApiClientConfig);
+                var deleteUser = tenantUserApi.GetTenantUser(tenantId: tenantId, userId: userId);
+                await tenantUserApi.DeleteTenantUserAsync(tenantId: tenantId, userId: userId);
 
 
                 // 新しい削除ログを作成
@@ -438,8 +438,8 @@ namespace SampleWebAppDotNet48.Controllers
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 // ユーザー情報の取得
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = userInfoApi.GetUserInfo(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = userInfoApi.GetUserInfo(token: token);
                 if (userInfo.Tenants == null || !userInfo.Tenants.Any())
                 {
                     return BadRequest("No tenant information available.");
@@ -485,7 +485,7 @@ namespace SampleWebAppDotNet48.Controllers
             {
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var tenantAttributeApi = new TenantAttributeApi(authApiClientConfig);
+                var tenantAttributeApi = new TenantAttributeApi(configuration: authApiClientConfig);
                 var tenantAttributes = await tenantAttributeApi.GetTenantAttributesAsync();
 
                 return Ok(tenantAttributes);
@@ -516,15 +516,15 @@ namespace SampleWebAppDotNet48.Controllers
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 // ユーザー情報の取得
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
                 if (userInfo.Tenants != null && userInfo.Tenants.Any())
                 {
                     return BadRequest("User is already associated with a tenant.");
                 }
 
                 // テナント属性の取得
-                var tenantAttributeApi = new TenantAttributeApi(authApiClientConfig);
+                var tenantAttributeApi = new TenantAttributeApi(configuration: authApiClientConfig);
                 var tenantAttributes = await tenantAttributeApi.GetTenantAttributesAsync();
 
                 // 属性の型に応じた処理
@@ -547,7 +547,7 @@ namespace SampleWebAppDotNet48.Controllers
                 }
 
                 // テナントの登録
-                var tenantApi = new TenantApi(authApiClientConfig);
+                var tenantApi = new TenantApi(configuration: authApiClientConfig);
                 var tenantProps = new TenantProps(
                     name: tenantName,
                     attributes: tenantAttributeValues,
@@ -555,11 +555,11 @@ namespace SampleWebAppDotNet48.Controllers
                 );
 
 
-                var createdTenant = await tenantApi.CreateTenantAsync(tenantProps);
+                var createdTenant = await tenantApi.CreateTenantAsync(body: tenantProps);
                 var tenantId = createdTenant.Id;
 
                 // ユーザー属性の取得
-                var userAttributeApi = new UserAttributeApi(authApiClientConfig);
+                var userAttributeApi = new UserAttributeApi(configuration: authApiClientConfig);
                 var userAttributes = await userAttributeApi.GetUserAttributesAsync();
 
                 // 属性の型に応じた処理
@@ -583,13 +583,13 @@ namespace SampleWebAppDotNet48.Controllers
 
 
                 // テナントユーザーの登録
-                var tenantUserApi = new TenantUserApi(authApiClientConfig);
-                var createTenantUserParam = new CreateTenantUserParam(userInfo.Email, userAttributeValues);
-                var tenantUser = await tenantUserApi.CreateTenantUserAsync(tenantId, createTenantUserParam);
+                var tenantUserApi = new TenantUserApi(configuration: authApiClientConfig);
+                var createTenantUserParam = new CreateTenantUserParam(email: userInfo.Email, attributes: userAttributeValues);
+                var tenantUser = await tenantUserApi.CreateTenantUserAsync(tenantId: tenantId, createTenantUserParam: createTenantUserParam);
 
 
-                var createTenantUserRolesParam = new CreateTenantUserRolesParam(new List<string> { "admin" });
-                await tenantUserApi.CreateTenantUserRolesAsync(tenantId, tenantUser.Id, 3, createTenantUserRolesParam);
+                var createTenantUserRolesParam = new CreateTenantUserRolesParam(roleNames: new List<string> { "admin" });
+                await tenantUserApi.CreateTenantUserRolesAsync(tenantId: tenantId, userId: tenantUser.Id, envId: 3, createTenantUserRolesParam: createTenantUserRolesParam);
 
                 return Ok(new { message = "User successfully registered to the tenant", request });
             }
@@ -631,8 +631,8 @@ namespace SampleWebAppDotNet48.Controllers
 
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
 
                 if (userInfo.Tenants == null || !userInfo.Tenants.Any())
                 {
@@ -648,8 +648,8 @@ namespace SampleWebAppDotNet48.Controllers
                 }
 
                 // 招待一覧を取得
-                var invitationApi = new InvitationApi(authApiClientConfig);
-                var invitations = await invitationApi.GetTenantInvitationsAsync(tenant_id);
+                var invitationApi = new InvitationApi(configuration: authApiClientConfig);
+                var invitations = await invitationApi.GetTenantInvitationsAsync(tenantId: tenant_id);
 
                 return Ok(invitations.VarInvitations);
             }
@@ -678,7 +678,7 @@ namespace SampleWebAppDotNet48.Controllers
                 var accessToken = HttpContext.Current.Request.Headers.Get("X-Access-Token");
 
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var invitationApi = new InvitationApi(authApiClientConfig);
+                var invitationApi = new InvitationApi(configuration: authApiClientConfig);
 
                 // envsに追加するオブジェクトを作成
                 var invitedEnv = new InvitedUserEnvironmentInformationInner(
@@ -691,12 +691,12 @@ namespace SampleWebAppDotNet48.Controllers
 
                 // テナント招待のパラメータを作成
                 var createTenantInvitationParam = new CreateTenantInvitationParam(
-                    email,
-                    accessToken,
-                    envsList
+                    email: email,
+                    accessToken: accessToken,
+                    envs: envsList
                 );
 
-                await invitationApi.CreateTenantInvitationAsync(tenantId, createTenantInvitationParam);
+                await invitationApi.CreateTenantInvitationAsync(tenantId: tenantId, createTenantInvitationParam: createTenantInvitationParam);
 
                 // 結果を返す
                 return Ok(new { message = "Create tenant user invitation successfully", request });
@@ -722,12 +722,12 @@ namespace SampleWebAppDotNet48.Controllers
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
 
                 // ユーザー情報を取得
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
 
                 // MFA設定を取得
-                var saasUserApi = new SaasUserApi(authApiClientConfig);
-                var mfaPref = await saasUserApi.GetUserMfaPreferenceAsync(userInfo.Id);
+                var saasUserApi = new SaasUserApi(configuration: authApiClientConfig);
+                var mfaPref = await saasUserApi.GetUserMfaPreferenceAsync(userId: userInfo.Id);
 
                 // MFAの有効状態を返す
                 return Ok(new { enabled = mfaPref.Enabled });
@@ -759,14 +759,14 @@ namespace SampleWebAppDotNet48.Controllers
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
 
                 // ユーザー情報取得
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
 
                 // シークレットコード生成
-                var saasUserApi = new SaasUserApi(authApiClientConfig);
+                var saasUserApi = new SaasUserApi(configuration: authApiClientConfig);
                 var secretCode = await saasUserApi.CreateSecretCodeAsync(
-                    userInfo.Id,
-                    new CreateSecretCodeParam(accessToken)
+                    userId: userInfo.Id,
+                    createSecretCodeParam: new CreateSecretCodeParam(accessToken: accessToken)
                 );
 
                 // QRコード形式のURL生成
@@ -800,14 +800,14 @@ namespace SampleWebAppDotNet48.Controllers
 
                 // APIクライアント初期化とユーザー取得
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
 
                 // トークンを使って検証APIを実行
-                var saasUserApi = new SaasUserApi(authApiClientConfig);
+                var saasUserApi = new SaasUserApi(configuration: authApiClientConfig);
                 await saasUserApi.UpdateSoftwareTokenAsync(
-                    userInfo.Id,
-                    new UpdateSoftwareTokenParam(accessToken, verificationCode)
+                    userId: userInfo.Id,
+                    updateSoftwareTokenParam: new UpdateSoftwareTokenParam(accessToken: accessToken, verificationCode: verificationCode)
                 );
 
                 return Ok(new { message = "MFA verification successful" });
@@ -828,12 +828,12 @@ namespace SampleWebAppDotNet48.Controllers
             {
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
 
-                var saasUserApi = new SaasUserApi(authApiClientConfig);
+                var saasUserApi = new SaasUserApi(configuration: authApiClientConfig);
                 var mfaPreference = new MfaPreference(enabled: true, method: MfaPreference.MethodEnum.SoftwareToken);
-                await saasUserApi.UpdateUserMfaPreferenceAsync(userInfo.Id, mfaPreference);
+                await saasUserApi.UpdateUserMfaPreferenceAsync(userId: userInfo.Id, body: mfaPreference);
 
                 return Ok(new { message = "MFA has been enabled" });
             }
@@ -853,12 +853,12 @@ namespace SampleWebAppDotNet48.Controllers
             {
                 var token = SaasusApiHelpers.GetBearerToken(Request);
                 var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), Request);
-                var userInfoApi = new UserInfoApi(authApiClientConfig);
-                var userInfo = await userInfoApi.GetUserInfoAsync(token);
+                var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
+                var userInfo = await userInfoApi.GetUserInfoAsync(token: token);
 
-                var saasUserApi = new SaasUserApi(authApiClientConfig);
+                var saasUserApi = new SaasUserApi(configuration: authApiClientConfig);
                 var mfaPreference = new MfaPreference(enabled: false, method: MfaPreference.MethodEnum.SoftwareToken);
-                await saasUserApi.UpdateUserMfaPreferenceAsync(userInfo.Id, mfaPreference);
+                await saasUserApi.UpdateUserMfaPreferenceAsync(userId: userInfo.Id, body: mfaPreference);
 
                 return Ok(new { message = "MFA has been disabled" });
             }

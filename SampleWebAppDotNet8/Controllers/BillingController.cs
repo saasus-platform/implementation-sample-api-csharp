@@ -147,7 +147,7 @@ namespace SampleWebAppDotNet8.Controllers
         PricingPlan plan,
         PricingApiClientConfig pricingClient)
     {
-      var meteringApi = new MeteringApi(pricingClient);
+      var meteringApi = new MeteringApi(configuration: pricingClient);
       var billings = new List<Dictionary<string, object>>();
       var currencySum = new ConcurrentDictionary<string, double>();
       var usageCache = new ConcurrentDictionary<string, double>();
@@ -273,11 +273,11 @@ namespace SampleWebAppDotNet8.Controllers
         var pricingConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetPricingApiClientConfig(), HttpContext);
 
         // 2. 認証・認可チェック
-        var userInfoApi = new UserInfoApi(authApiClientConfig);
+        var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
         var idToken = SaasusApiHelpers.GetBearerToken(HttpContext);
         if (string.IsNullOrEmpty(idToken))
           return Unauthorized();
-        var userInfo = await userInfoApi.GetUserInfoAsync(idToken);
+        var userInfo = await userInfoApi.GetUserInfoAsync(token: idToken);
 
 
         if (!HasBillingAccess(userInfo, tenantId))
@@ -286,11 +286,11 @@ namespace SampleWebAppDotNet8.Controllers
         }
 
         // プラン取得
-        var plansApi = new PricingPlansApi(pricingConfig);
-        var plan = await plansApi.GetPricingPlanAsync(planId);
+        var plansApi = new PricingPlansApi(configuration: pricingConfig);
+        var plan = await plansApi.GetPricingPlanAsync(planId: planId);
         // テナント取得
-        var tenantApi = new TenantApi(authApiClientConfig);
-        var tenant = await tenantApi.GetTenantAsync(tenantId);
+        var tenantApi = new TenantApi(configuration: authApiClientConfig);
+        var tenant = await tenantApi.GetTenantAsync(tenantId: tenantId);
 
         // 税率取得
         TaxRate? matchedTax = null;
@@ -300,7 +300,7 @@ namespace SampleWebAppDotNet8.Controllers
 
         if (history?.TaxRateId != null)
         {
-          var taxRatesApi = new TaxRateApi(pricingConfig);
+          var taxRatesApi = new TaxRateApi(configuration: pricingConfig);
           var taxRates = await taxRatesApi.GetTaxRatesAsync();
           matchedTax = taxRates.VarTaxRates.FirstOrDefault(t => t.Id == history.TaxRateId);
         }
@@ -361,11 +361,11 @@ namespace SampleWebAppDotNet8.Controllers
         var pricingClient = config.GetPricingApiClientConfig();
 
         // 2. 認証と権限チェック
-        var userInfoApi = new UserInfoApi(authClient);
+        var userInfoApi = new UserInfoApi(configuration: authClient);
         var idToken = SaasusApiHelpers.GetBearerToken(HttpContext);
         if (string.IsNullOrEmpty(idToken))
           return Unauthorized();
-        var userInfo = await userInfoApi.GetUserInfoAsync(idToken);
+        var userInfo = await userInfoApi.GetUserInfoAsync(token: idToken);
 
         if (!HasBillingAccess(userInfo, tenantId))
         {
@@ -373,8 +373,8 @@ namespace SampleWebAppDotNet8.Controllers
         }
 
         // 3. テナント情報取得とタイムゾーン指定
-        var tenantApi = new TenantApi(authClient);
-        var tenant = await tenantApi.GetTenantAsync(tenantId);
+        var tenantApi = new TenantApi(configuration: authClient);
+        var tenant = await tenantApi.GetTenantAsync(tenantId: tenantId);
 
         var zone = TimeZoneInfo.FindSystemTimeZoneById("Tokyo Standard Time");
 
@@ -382,7 +382,7 @@ namespace SampleWebAppDotNet8.Controllers
         var sortedHistories = tenant.PlanHistories.OrderBy(h => h.PlanAppliedAt).ToList();
 
         var results = new List<Dictionary<string, object>>();
-        var plansApi = new PricingPlansApi(pricingClient);
+        var plansApi = new PricingPlansApi(configuration: pricingClient);
 
         // 5. プラン期間終了点を決定
         var currentEnd = tenant.CurrentPlanPeriodEnd;
@@ -399,7 +399,7 @@ namespace SampleWebAppDotNet8.Controllers
           }
 
           // プラン取得
-          var plan = await plansApi.GetPricingPlanAsync(planId);
+          var plan = await plansApi.GetPricingPlanAsync(planId: planId);
 
           // 開始・終了日時
           long startEpoch = hist.PlanAppliedAt > 0 ? hist.PlanAppliedAt : 0L;
@@ -505,11 +505,11 @@ namespace SampleWebAppDotNet8.Controllers
         // 1. 権限チェック
         var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), HttpContext);
 
-        var userInfoApi = new UserInfoApi(authApiClientConfig);
+        var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
         var idToken = SaasusApiHelpers.GetBearerToken(HttpContext);
         if (string.IsNullOrEmpty(idToken))
           return Unauthorized();
-        var userInfo = await userInfoApi.GetUserInfoAsync(idToken);
+        var userInfo = await userInfoApi.GetUserInfoAsync(token: idToken);
 
         if (!HasBillingAccess(userInfo, tenantId))
         {
@@ -532,7 +532,7 @@ namespace SampleWebAppDotNet8.Controllers
 
         // 3. SaaSus API 呼び出し
         var pricingConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetPricingApiClientConfig(), HttpContext);
-        var meteringApi = new MeteringApi(pricingConfig);
+        var meteringApi = new MeteringApi(configuration: pricingConfig);
         var param = new UpdateMeteringUnitTimestampCountParam
         {
           Method = method switch
@@ -546,7 +546,7 @@ namespace SampleWebAppDotNet8.Controllers
         };
 
         var meteringCount = await meteringApi.UpdateMeteringUnitTimestampCountAsync(
-            tenantId, unit, (int)ts, param);
+            tenantId: tenantId, meteringUnitName: unit, timestamp: (int)ts, updateMeteringUnitTimestampCountParam: param);
 
         return Ok(meteringCount);
       }
@@ -571,11 +571,11 @@ namespace SampleWebAppDotNet8.Controllers
       {
         /* ---------- 1. 権限チェック ---------- */
         var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), HttpContext);
-        var userInfoApi = new UserInfoApi(authApiClientConfig);
+        var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
         var idToken = SaasusApiHelpers.GetBearerToken(HttpContext);
         if (string.IsNullOrEmpty(idToken))
           return Unauthorized();
-        var userInfo = await userInfoApi.GetUserInfoAsync(idToken);
+        var userInfo = await userInfoApi.GetUserInfoAsync(token: idToken);
 
         if (!HasBillingAccess(userInfo, tenantId))
           return StatusCode(403, new { error = "Insufficient permissions" });
@@ -590,7 +590,7 @@ namespace SampleWebAppDotNet8.Controllers
 
         /* ---------- 3. SaaSus API 呼び出し ---------- */
         var pricingConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetPricingApiClientConfig(), HttpContext);
-        var meteringApi = new MeteringApi(pricingConfig);
+        var meteringApi = new MeteringApi(configuration: pricingConfig);
 
         // 現在時刻（秒単位, UTC）をタイムスタンプとして使用
         var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -608,7 +608,7 @@ namespace SampleWebAppDotNet8.Controllers
         };
 
         var result = await meteringApi.UpdateMeteringUnitTimestampCountAsync(
-            tenantId, unit, (int)ts, param);
+            tenantId: tenantId, meteringUnitName: unit, timestamp: (int)ts, updateMeteringUnitTimestampCountParam: param);
 
         return Ok(result);
       }
@@ -629,15 +629,15 @@ namespace SampleWebAppDotNet8.Controllers
       {
         // 1. 認証チェック
         var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), HttpContext);
-        var userInfoApi = new UserInfoApi(authApiClientConfig);
+        var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
         var idToken = SaasusApiHelpers.GetBearerToken(HttpContext);
         if (string.IsNullOrEmpty(idToken))
           return Unauthorized();
-        var userInfo = await userInfoApi.GetUserInfoAsync(idToken);
+        var userInfo = await userInfoApi.GetUserInfoAsync(token: idToken);
 
         // 2. 料金プラン一覧を取得
         var pricingConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetPricingApiClientConfig(), HttpContext);
-        var plansApi = new PricingPlansApi(pricingConfig);
+        var plansApi = new PricingPlansApi(configuration: pricingConfig);
         var plans = await plansApi.GetPricingPlansAsync();
 
         // JSON形式でレスポンスを返す
@@ -661,15 +661,15 @@ namespace SampleWebAppDotNet8.Controllers
       {
         // 1. 認証チェック
         var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), HttpContext);
-        var userInfoApi = new UserInfoApi(authApiClientConfig);
+        var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
         var idToken = SaasusApiHelpers.GetBearerToken(HttpContext);
         if (string.IsNullOrEmpty(idToken))
           return Unauthorized();
-        var userInfo = await userInfoApi.GetUserInfoAsync(idToken);
+        var userInfo = await userInfoApi.GetUserInfoAsync(token: idToken);
 
         // 2. 税率一覧を取得
         var pricingConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetPricingApiClientConfig(), HttpContext);
-        var taxRatesApi = new TaxRateApi(pricingConfig);
+        var taxRatesApi = new TaxRateApi(configuration: pricingConfig);
         var taxRates = await taxRatesApi.GetTaxRatesAsync();
 
         // JSON形式でレスポンスを返す
@@ -698,11 +698,11 @@ namespace SampleWebAppDotNet8.Controllers
 
         // 1. 認証・認可チェック
         var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), HttpContext);
-        var userInfoApi = new UserInfoApi(authApiClientConfig);
+        var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
         var idToken = SaasusApiHelpers.GetBearerToken(HttpContext);
         if (string.IsNullOrEmpty(idToken))
           return Unauthorized();
-        var userInfo = await userInfoApi.GetUserInfoAsync(idToken);
+        var userInfo = await userInfoApi.GetUserInfoAsync(token: idToken);
 
         if (!HasBillingAccess(userInfo, tenantId))
         {
@@ -710,8 +710,8 @@ namespace SampleWebAppDotNet8.Controllers
         }
 
         // 2. テナント詳細情報を取得
-        var tenantApi = new TenantApi(authApiClientConfig);
-        var tenant = await tenantApi.GetTenantAsync(tenantId);
+        var tenantApi = new TenantApi(configuration: authApiClientConfig);
+        var tenant = await tenantApi.GetTenantAsync(tenantId: tenantId);
 
         // 3. 現在のプランの税率情報を取得（プラン履歴の最新エントリから）
         string? currentTaxRateId = null;
@@ -772,11 +772,11 @@ namespace SampleWebAppDotNet8.Controllers
 
         // 1. 認証・認可チェック
         var authApiClientConfig = SaasusApiHelpers.CreateClientConfiguration(c => c.GetAuthApiClientConfig(), HttpContext);
-        var userInfoApi = new UserInfoApi(authApiClientConfig);
+        var userInfoApi = new UserInfoApi(configuration: authApiClientConfig);
         var idToken = SaasusApiHelpers.GetBearerToken(HttpContext);
         if (string.IsNullOrEmpty(idToken))
           return Unauthorized();
-        var userInfo = await userInfoApi.GetUserInfoAsync(idToken);
+        var userInfo = await userInfoApi.GetUserInfoAsync(token: idToken);
 
         if (!HasBillingAccess(userInfo, tenantId))
         {
@@ -784,7 +784,7 @@ namespace SampleWebAppDotNet8.Controllers
         }
 
         // 2. テナントプランを更新
-        var tenantApi = new TenantApi(authApiClientConfig);
+        var tenantApi = new TenantApi(configuration: authApiClientConfig);
         var updateParam = new authapi.Model.PlanReservation();
 
         // NextPlanIdが指定されている場合のみ設定（プラン解除時は空文字列またはnull）
@@ -805,7 +805,7 @@ namespace SampleWebAppDotNet8.Controllers
           updateParam.UsingNextPlanFrom = (int)request.UsingNextPlanFrom.Value;
         }
 
-        await tenantApi.UpdateTenantPlanAsync(tenantId, updateParam);
+        await tenantApi.UpdateTenantPlanAsync(tenantId: tenantId, body: updateParam);
 
         return Ok(new { message = "Tenant plan updated successfully" });
       }
